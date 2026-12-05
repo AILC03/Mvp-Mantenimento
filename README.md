@@ -1,4 +1,26 @@
+<div align="center">
+
 # Real Ejecutivo — Mantenimiento MVP
+
+**Prototipo de un sistema de gestión de mantenimiento de flotas (CMMS).**
+
+<img src="https://img.shields.io/badge/MVP-64748B?style=flat-square" alt="MVP">
+<img src="https://img.shields.io/badge/React-087EA4?style=flat-square&logo=react&logoColor=white" alt="React">
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white" alt="NestJS">
+<img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma">
+<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+
+[Funcionalidades](#funcionalidades-y-reglas) · [Arquitectura](#datos-y-arquitectura) · [Instalación](#arranque-local-powershell) · [Documentación](#documentación)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **El sistema definitivo se encuentra actualmente en desarrollo.** Este repositorio conserva el MVP como antecedente funcional y referencia para el diseño del nuevo sistema. El desarrollo activo continúa por separado; el alcance y las funcionalidades del MVP no deben interpretarse como la versión final ni como un producto listo para producción.
+
+## Acerca del proyecto
 
 Plataforma para gestionar unidades, inspecciones de viaje, incidencias, mantenimiento y materiales de Real Ejecutivo.
 
@@ -9,6 +31,17 @@ Plataforma para gestionar unidades, inspecciones de viaje, incidencias, mantenim
 Los [ajustes del 07/11](docs/proyecto/ajustes-finales-mvp-2026-11-07.md) prevalecen sobre los puntos incompatibles del [alcance del 28/10](docs/proyecto/decisiones-mvp-2026-10-28.md). Ver también la [entrega anterior](docs/proyecto/entrega-alcance-mvp-2026-10-28.md).
 
 Los requerimientos son preliminares; las propuestas técnicas no representan acuerdos finales con el cliente.
+
+## Módulos del MVP
+
+| Módulo | Responsabilidad |
+| --- | --- |
+| Flota | Unidades, antecedentes e historial |
+| Inspecciones | Checklist de viaje pre/post e incidencias |
+| Mantenimiento | Solicitudes, órdenes y servicios externos |
+| Almacén | Entradas, entregas, devoluciones y materiales |
+| Circulación | Evaluación y autorización explícita de unidades |
+| Administración | Catálogos, usuarios y permisos |
 
 ## Estructura
 
@@ -74,11 +107,18 @@ npm --prefix frontend run dev
 
 Abrir **http://127.0.0.1:5173**. API: `http://127.0.0.1:3000`; PostgreSQL local: puerto `5433`. Vite redirige `/api` al backend; `vite preview` requiere configurar esa redirección por separado.
 
-El seed crea únicamente cuentas de prueba que no existan, sin cambiar las existentes; no se ejecuta en producción. Usuarios: `admin.prueba.com`, `mecanico.prueba.com`, `almacen.prueba.com` y `chofer01.prueba.com`; contraseña inicial **`PRUEBA123`**, exclusivamente para pruebas locales. No crea unidades ni existencias de demostración. Ver [acceso y usuarios](docs/operacion/acceso-y-usuarios-prueba.md).
+El seed crea únicamente cuentas de prueba que no existan, sin cambiar las existentes; no se ejecuta en producción. Utiliza únicamente las cuentas de demostración generadas por el seed y las credenciales configuradas para tu entorno local. No crea unidades ni existencias de demostración. Ver [acceso y usuarios](docs/operacion/acceso-y-usuarios-prueba.md).
 
 No sobrescribir `.env`, reiniciar migraciones ni eliminar volúmenes para resolver problemas. No ejecutar build y watch del backend simultáneamente porque comparten `dist/`.
 
 ## Datos y arquitectura
+
+```mermaid
+flowchart LR
+  A[React / Vite] -->|API autenticada| B[NestJS]
+  B --> C[Prisma]
+  C --> D[(PostgreSQL)]
+```
 
 Frontend y backend tienen dependencias y comandos separados, sin herramientas de monorepo. Ambos consumen reglas propias de `shared/`; backend lo compila antes de build/start/test. Autenticación con sesiones opacas, cookies HttpOnly/SameSite Strict y hashes scrypt; sin tokens en el almacenamiento del navegador.
 
@@ -98,7 +138,7 @@ npm --prefix backend run test:database
 
 Validación del 07/11: **82 pruebas frontend, 46 unitarias backend y 27 HTTP aprobadas**, builds correctos y ESLint de los archivos backend afectados sin errores. `test:database` requiere Docker y `.env`: crea una BD temporal propia, aplica migraciones y elimina solo esa BD; no limpia la base operativa. Chrome real comprobó escritorio/móvil, alta contextual, orden, historial emergente, pre/post con faltantes/recuperaciones y PDF horizontal, con Storage bloqueado. Ver [alcance, resultados y límites del 07/11](docs/proyecto/ajustes-finales-mvp-2026-11-07.md).
 
-## Límites y siguientes pasos
+## Límites del MVP y evolución al sistema definitivo
 
 Pendientes: normalización por entidad, paginación en servidor, actualización en vivo, respaldo/restauración automatizados, evidencias privadas, gestión completa de cuentas y endurecimiento de producción. Fotos de almacén: futuro máximo de tres por artículo, sin subida implementada. Los límites de stock se capturan sin minería/alertas nuevas; los faltantes no generan cobros. Los cambios ajenos se consultan al recargar. No se forzaron actualizaciones mayores. Usar datos ficticios para demostraciones y no exponer los servidores de desarrollo a Internet.
 
